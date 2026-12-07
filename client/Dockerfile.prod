@@ -21,7 +21,10 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-# ---- Runtime stage ----
+# Floating stable tag, not a pinned release. The weekly rebuild in
+# .github/workflows/publish-images.yml pulls whatever nginx:stable is that
+# day, and Watchtower deploys the result. A pin would need a manual edit
+# for every security release.
 FROM nginx:stable AS runtime
 
 ENV CLIENT_PORT=3000 \

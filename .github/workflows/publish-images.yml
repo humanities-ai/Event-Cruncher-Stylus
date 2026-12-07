@@ -7,12 +7,19 @@ name: Publish images
 # Only builds from the default branch are tagged :latest, so a manual run from
 # a feature branch (workflow_dispatch) can be used to test the build without
 # deploying it.
+#
+# The weekly schedule rebuilds both images and pulls the current base tags
+# (nginx:stable, node:22-bookworm). That is how security releases reach the VM
+# without pinning a version in the Dockerfiles. Watchtower then replaces the
+# running containers. The schedule runs only after this file is on main.
 
 on:
   push:
     branches:
       - main
   workflow_dispatch:
+  schedule:
+    - cron: "0 12 * * 0"
 
 concurrency:
   group: publish-images-${{ github.ref }}
@@ -68,6 +75,7 @@ jobs:
           context: ${{ matrix.image.context }}
           file: ${{ matrix.image.dockerfile }}
           platforms: linux/amd64
+          pull: true
           push: true
           tags: ${{ steps.metadata.outputs.tags }}
           labels: ${{ steps.metadata.outputs.labels }}
