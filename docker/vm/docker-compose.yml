@@ -54,7 +54,10 @@ services:
       mysql:
         condition: service_healthy
     ports:
-      - "${SERVER_PORT:-4000}:${SERVER_PORT:-4000}"
+      # Loopback only. The client's nginx reaches the server over ecs-net, so the
+      # API is not exposed to the network. Docker writes its own firewall rules
+      # and bypasses ufw for published ports, so binding to 0.0.0.0 would expose it.
+      - "127.0.0.1:${SERVER_PORT:-4000}:${SERVER_PORT:-4000}"
     environment:
       MYSQL_HOST: mysql
       MYSQL_USER: "${MYSQL_USER:-ecs}"
